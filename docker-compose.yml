@@ -1,0 +1,90 @@
+# ============================================
+# Night Shift Optimizer - Docker Compose
+# 一体化部署：API + Web + 数据持久化
+# ============================================
+
+version: '3.8'
+
+services:
+  # ---- Python FastAPI Backend ----
+  python-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: python-stage
+    container_name: night-shift-python-api
+    restart: unless-stopped
+    ports:
+      - "${FASTAPI_PORT:-8000}:8000"
+    volumes:
+      - ./data:/app/data
+      - python-logs:/app/logs
+    environment:
+      - PYTHONUNBUFFERED=1
+      - PYTHONPATH=/app
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    networks:
+      - night-shift-network
+
+  # ---- Node.js Express Web Server ----
+  web-server:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: node-stage
+    container_name: night-shift-web-server
+    restart: unless-stopped
+    ports:
+      - "${WEB_API_PORT:-3000}:3000"
+    environment:
+      - NODE_ENV=production
+      - PYTHON_API_URL=http://python-api:8000
+      - PORT=3000
+    depends_on:
+      python-api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:3000/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    networks:
+      - night-shift-network
+
+  # ---- Production Combined Service ----
+  # 使用此服务可以同时启动 Python API 和 Node.js Web
+  production:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: production
+    container_name: night-shift-production
+    restart: unless-stopped
+    ports:
+      - "${FASTAPI_PORT:-8000}:8000"
+      - "${WEB_API_PORT:-3000}:3000"
+    volumes:
+      - ./data:/app/data
+      - python-logs:/app/logs
+    environment:
+      - PYTHONUNBUFFERED=1
+      - NODE_ENV=production
+      - PYTHON_API_URL=http://localhost:8000
+      - WEB_API_PORT=3000
+      - FASTAPI_PORT=8000
+    networks:
+      - night-shift-network
+
+networks:
+  night-shift-network:
+    driver: bridge
+
+volumes:
+  python-logs:
+    driver: local

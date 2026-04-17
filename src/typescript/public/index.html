@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>护士夜班排班优化 - 可视化看板</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" />
+</head>
+<body>
+  <div id="app">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="header-brand">
+        <span class="brand-icon">🌙</span>
+        <h1 class="brand-title">护士夜班排班优化系统</h1>
+        <span class="brand-subtitle">Pareto Optimization Dashboard</span>
+      </div>
+      <div class="header-actions">
+        <button id="btn-refresh" class="btn btn-icon" title="刷新数据">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M23 4v6h-6M1 20v-6h6"/>
+            <path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/>
+          </svg>
+        </button>
+        <button id="btn-bigscreen" class="btn btn-secondary" onclick="window.open('bigscreen.html','_blank')">
+          大屏模式
+        </button>
+        <button id="btn-fullscreen" class="btn btn-icon" title="全屏">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M8 3H5a2 2 0 00-2 2v3m18 0V5a2 2 0 00-2-2h-3m0 18h3a2 2 0 002-2v-3M3 16v3a2 2 0 002 2h3"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Status Bar -->
+    <div class="status-bar">
+      <div class="status-item">
+        <span class="status-dot" id="status-dot"></span>
+        <span id="status-text">正在连接...</span>
+      </div>
+      <div class="status-item">
+        <span id="last-updated"></span>
+      </div>
+      <div class="status-item">
+        <span id="solution-count">—</span>
+      </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-layout">
+      <!-- Sidebar -->
+      <aside class="sidebar" id="sidebar">
+        <div class="sidebar-section">
+          <h3 class="sidebar-title">选择方案</h3>
+          <select id="solution-selector" class="form-select">
+            <option value="">— 请先运行优化 —</option>
+          </select>
+        </div>
+
+        <div class="sidebar-section">
+          <h3 class="sidebar-title">科室筛选</h3>
+          <div id="dept-filters" class="checkbox-list">
+            <label class="checkbox-item">
+              <input type="checkbox" value="all" id="filter-all" checked />
+              <span>全部科室</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="sidebar-section">
+          <h3 class="sidebar-title">图表类型</h3>
+          <div class="nav-tabs" id="chart-tabs">
+            <button class="nav-tab active" data-chart="pareto">帕累托图</button>
+            <button class="nav-tab" data-chart="radar">雷达图</button>
+            <button class="nav-tab" data-chart="ranking">排名表</button>
+          </div>
+        </div>
+
+        <div class="sidebar-section">
+          <h3 class="sidebar-title">快速统计</h3>
+          <div class="quick-stats" id="quick-stats">
+            <div class="stat-card">
+              <span class="stat-label">总方案数</span>
+              <span class="stat-value" id="stat-total-solutions">—</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">平均满意度</span>
+              <span class="stat-value" id="stat-avg-satisfaction">—</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">公平性指数</span>
+              <span class="stat-value" id="stat-fairness">—</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="sidebar-section">
+          <button id="btn-export-csv" class="btn btn-primary btn-block" disabled>
+            导出 CSV
+          </button>
+          <button id="btn-export-png" class="btn btn-secondary btn-block" disabled>
+            导出 PNG
+          </button>
+        </div>
+      </aside>
+
+      <!-- Main Panel -->
+      <main class="main-content">
+        <!-- Loading Overlay -->
+        <div id="loading-overlay" class="loading-overlay">
+          <div class="loading-spinner"></div>
+          <p>正在加载数据...</p>
+        </div>
+
+        <!-- Error Toast -->
+        <div id="error-toast" class="error-toast hidden">
+          <span id="error-message"></span>
+          <button id="error-close" class="toast-close">&times;</button>
+        </div>
+
+        <!-- Pareto Chart Panel -->
+        <section id="panel-pareto" class="chart-panel active">
+          <div class="panel-header">
+            <h2 class="panel-title">帕累托前沿</h2>
+            <p class="panel-desc">每个气泡代表一个优化方案，位置反映科室满意度与公平性权衡</p>
+          </div>
+          <div class="chart-container" id="pareto-container">
+            <svg id="pareto-chart"></svg>
+            <div class="chart-tooltip" id="pareto-tooltip"></div>
+          </div>
+          <div class="chart-legend" id="pareto-legend"></div>
+        </section>
+
+        <!-- Radar Chart Panel -->
+        <section id="panel-radar" class="chart-panel">
+          <div class="panel-header">
+            <h2 class="panel-title">科室满意度雷达图</h2>
+            <p class="panel-desc">各科室在多个维度上的满意度评分对比</p>
+          </div>
+          <div class="chart-container" id="radar-container">
+            <svg id="radar-chart"></svg>
+            <div class="chart-tooltip" id="radar-tooltip"></div>
+          </div>
+          <div class="chart-legend" id="radar-legend"></div>
+        </section>
+
+        <!-- Ranking Table Panel -->
+        <section id="panel-ranking" class="chart-panel">
+          <div class="panel-header">
+            <h2 class="panel-title">满意度排名</h2>
+            <div class="panel-actions">
+              <input type="text" id="ranking-search" class="form-input" placeholder="搜索科室/护士..." />
+              <select id="ranking-sort" class="form-select">
+                <option value="dept">按科室排序</option>
+                <option value="nurse">按护士排序</option>
+              </select>
+              <button id="btn-ranking-csv" class="btn btn-secondary btn-sm" disabled>导出 CSV</button>
+            </div>
+          </div>
+          <div class="ranking-tabs">
+            <button class="ranking-tab active" data-tab="dept">科室排名</button>
+            <button class="ranking-tab" data-tab="nurse">护士排名</button>
+          </div>
+          <div class="table-container">
+            <table id="ranking-table" class="data-table">
+              <thead>
+                <tr id="ranking-table-head"></tr>
+              </thead>
+              <tbody id="ranking-table-body"></tbody>
+            </table>
+          </div>
+          <div class="pagination" id="ranking-pagination"></div>
+        </section>
+
+        <!-- Solution Detail Panel -->
+        <section id="panel-detail" class="detail-panel hidden">
+          <div class="panel-header">
+            <h2 class="panel-title">方案详情</h2>
+            <button id="btn-close-detail" class="btn btn-icon">&times;</button>
+          </div>
+          <div id="detail-content"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/d3@7.8.5/dist/d3.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script src="pareto_chart.js"></script>
+  <script src="radar_chart.js"></script>
+  <script src="ranking_table.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

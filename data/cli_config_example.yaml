@@ -1,0 +1,25 @@
+# CLI 全局配置文件示例
+# 使用方式: python main.py optimize --mock --config data/cli_config_example.yaml
+
+# 约束参数（会覆盖 ConstraintEngine 的默认值）
+constraints:
+  max_consecutive_nights: 3    # 最多连续夜班天数
+  min_rest_hours: 11           # 班次间最少休息小时数
+  max_nights_per_week: 5       # 每周最多夜班数
+  required_nurses_per_shift: 2 # 每个夜班最少护士数
+  skill_required_for_dept:
+    急诊科:
+      - 急救
+      - 心肺复苏
+    ICU:
+      - 重症护理
+      - 呼吸机操作
+    手术室:
+      - 手术配合
+      - 麻醉护理
+    儿科:
+      - 新生儿护理
+      - 儿童急救
+    妇产科:
+      - 围产期护理
+      - 新生儿护理

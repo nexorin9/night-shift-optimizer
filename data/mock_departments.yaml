@@ -1,0 +1,25 @@
+departments:
+  - name: 内科
+    night_shift_required: 7
+    min_staff_per_night: 3
+  - name: 外科
+    night_shift_required: 7
+    min_staff_per_night: 3
+  - name: 儿科
+    night_shift_required: 5
+    min_staff_per_night: 2
+  - name: 妇产科
+    night_shift_required: 5
+    min_staff_per_night: 2
+  - name: 急诊科
+    night_shift_required: 7
+    min_staff_per_night: 4
+  - name: ICU
+    night_shift_required: 7
+    min_staff_per_night: 2
+  - name: 手术室
+    night_shift_required: 3
+    min_staff_per_night: 2
+  - name: 康复科
+    night_shift_required: 3
+    min_staff_per_night: 1

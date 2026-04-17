@@ -1,0 +1,20 @@
+max_consecutive_nights: 3
+max_nights_per_week: 5
+min_rest_hours: 11
+required_nurses_per_shift: 2
+skill_required_for_dept:
+  ICU:
+  - 重症护理
+  - 呼吸机操作
+  儿科:
+  - 新生儿护理
+  - 儿童急救
+  妇产科:
+  - 围产期护理
+  - 新生儿护理
+  急诊科:
+  - 急救
+  - 心肺复苏
+  手术室:
+  - 手术配合
+  - 麻醉护理

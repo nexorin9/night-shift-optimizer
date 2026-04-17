@@ -1,0 +1,153 @@
+# 护士夜班排班输入示例
+# 本文件为真实格式示例，可直接用于测试
+
+# 科室配置
+departments:
+  - name: 心内科
+    night_shift_required: 7   # 每周夜班需求数
+    min_staff_per_night: 3    # 每夜最低人数
+    priority: 1               # 优先级（1最高）
+    required_skills:
+      - 心电监护
+      - 心肺复苏
+
+  - name: 神经内科
+    night_shift_required: 6
+    min_staff_per_night: 2
+    priority: 2
+    required_skills:
+      - 神经内科基础
+      - 重症监护
+
+  - name: 呼吸内科
+    night_shift_required: 7
+    min_staff_per_night: 3
+    priority: 1
+    required_skills:
+      - 呼吸机操作
+      - 血气分析
+
+  - name: 普外科
+    night_shift_required: 5
+    min_staff_per_night: 2
+    priority: 3
+    required_skills:
+      - 外科基础
+      - 伤口护理
+
+  - name: 骨科
+    night_shift_required: 4
+    min_staff_per_night: 2
+    priority: 3
+    required_skills:
+      - 骨科基础
+      - 疼痛管理
+
+  - name: 妇产科
+    night_shift_required: 6
+    min_staff_per_night: 3
+    priority: 2
+    required_skills:
+      - 围产期护理
+      - 新生儿护理
+
+  - name: 儿科
+    night_shift_required: 5
+    min_staff_per_night: 2
+    priority: 2
+    required_skills:
+      - 儿童护理
+      - 静脉穿刺
+
+  - name: 急诊科
+    night_shift_required: 7
+    min_staff_per_night: 4
+    priority: 1
+    required_skills:
+      - 急救
+      - 心肺复苏
+
+# 护士配置
+nurses:
+  - id: N001
+    name: 张三
+    department: 心内科
+    skills:
+      - 心电监护
+      - 心肺复苏
+      - 静脉穿刺
+    max_nights_per_week: 5
+    preferred_nights: [1, 2, 3]  # 偏好夜班（周一=1）
+
+  - id: N002
+    name: 李四
+    department: 心内科
+    skills:
+      - 心电监护
+      - 静脉穿刺
+    max_nights_per_week: 4
+    preferred_nights: [2, 3, 4]
+
+  - id: N003
+    name: 王五
+    department: 神经内科
+    skills:
+      - 神经内科基础
+      - 重症监护
+    max_nights_per_week: 5
+    preferred_nights: [1, 4, 5]
+
+  - id: N004
+    name: 赵六
+    department: 呼吸内科
+    skills:
+      - 呼吸机操作
+      - 血气分析
+    max_nights_per_week: 4
+    preferred_nights: [3, 4, 5]
+
+  - id: N005
+    name: 孙七
+    department: 急诊科
+    skills:
+      - 急救
+      - 心肺复苏
+    max_nights_per_week: 5
+    preferred_nights: [1, 2, 6]
+
+  - id: N006
+    name: 周八
+    department: 急诊科
+    skills:
+      - 急救
+      - 静脉穿刺
+    max_nights_per_week: 5
+    preferred_nights: [2, 3, 7]
+
+  - id: N007
+    name: 吴九
+    department: 妇产科
+    skills:
+      - 围产期护理
+      - 新生儿护理
+    max_nights_per_week: 4
+    preferred_nights: [1, 5, 6]
+
+  - id: N008
+    name: 郑十
+    department: 儿科
+    skills:
+      - 儿童护理
+      - 静脉穿刺
+    max_nights_per_week: 5
+    preferred_nights: [3, 4, 5]
+
+# 排班周期（可选，默认为7天一周）
+schedule_period: 7
+start_date: "2024-01-08"
+
+# 优化目标权重（可选）
+weights:
+  department_satisfaction: 0.4   # 科室满意度权重
+  fairness: 0.3                  # 公平性权重
+  requirement_met: 0.3          # 需求满足度权重

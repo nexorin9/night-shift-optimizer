@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>护士夜班排班优化 - 大屏展示</title>
+  <link rel="stylesheet" href="bigscreen.css" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&family=JetBrains+Mono:wght@400;500;700&display=swap" />
+</head>
+<body>
+  <div id="bigscreen-app">
+
+    <!-- Header Bar -->
+    <header class="bs-header">
+      <div class="bs-brand">
+        <span class="bs-brand-icon">🌙</span>
+        <h1 class="bs-brand-title">护士夜班排班优化系统</h1>
+        <span class="bs-brand-sub">大屏展示</span>
+      </div>
+      <div class="bs-header-right">
+        <span class="bs-clock" id="clock">--:--:--</span>
+        <span class="bs-date" id="date">----/--/--</span>
+        <button class="bs-btn bs-btn-fullscreen" id="btn-fullscreen" title="全屏">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M8 3H5a2 2 0 00-2 2v3m18 0V5a2 2 0 00-2-2h-3m0 18h3a2 2 0 002-2v-3M3 16v3a2 2 0 002 2h3"/>
+          </svg>
+        </button>
+        <button class="bs-btn bs-btn-rotate" id="btn-rotate" title="停止自动轮播">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M23 4v6h-6M1 20v-6h6"/>
+            <path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main View Container -->
+    <main class="bs-main" id="bs-main">
+
+      <!-- Loading Overlay -->
+      <div class="bs-loading" id="bs-loading">
+        <div class="bs-spinner"></div>
+        <p>正在加载数据...</p>
+      </div>
+
+      <!-- Error Message -->
+      <div class="bs-error hidden" id="bs-error">
+        <p id="bs-error-msg">连接失败</p>
+      </div>
+
+      <!-- ===== VIEW 1: TOP5 科室满意度排名 ===== -->
+      <section class="bs-view active" id="view-ranking" data-view="ranking">
+        <div class="view-inner">
+          <div class="view-header">
+            <h2 class="view-title">科室满意度排名 <span class="view-tag">TOP 5</span></h2>
+            <p class="view-subtitle">综合评分 · 越大越优</p>
+          </div>
+          <div class="ranking-cards" id="ranking-cards">
+            <!-- Dynamically filled -->
+          </div>
+          <div class="ranking-footer">
+            <span class="ranking-meta" id="ranking-meta">—</span>
+            <div class="ranking-indicator">
+              <span class="ranking-dot active"></span>
+              <span class="ranking-dot"></span>
+              <span class="ranking-dot"></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== VIEW 2: 公平性仪表盘 ===== -->
+      <section class="bs-view" id="view-fairness" data-view="fairness">
+        <div class="view-inner">
+          <div class="view-header">
+            <h2 class="view-title">公平性仪表盘</h2>
+            <p class="view-subtitle">基尼系数 · 越小越公平</p>
+          </div>
+          <div class="fairness-dashboard">
+            <div class="fairness-gauge-wrap">
+              <div class="fairness-gauge" id="fairness-gauge">
+                <svg viewBox="0 0 200 120" class="gauge-svg">
+                  <!-- Background arc -->
+                  <path class="gauge-bg" d="M 20 100 A 80 80 0 0 1 180 100" />
+                  <!-- Value arc (filled via JS) -->
+                  <path class="gauge-fill" id="gauge-fill" d="M 20 100 A 80 80 0 0 1 180 100" />
+                </svg>
+                <div class="gauge-center">
+                  <span class="gauge-value" id="gauge-value">—</span>
+                  <span class="gauge-label">公平性指数</span>
+                </div>
+              </div>
+              <div class="gauge-range">
+                <span>0（完全公平）</span>
+                <span>1（完全不公）</span>
+              </div>
+            </div>
+            <div class="fairness-bars" id="fairness-bars">
+              <!-- Dynamically filled -->
+            </div>
+          </div>
+          <div class="ranking-footer">
+            <span class="ranking-meta" id="fairness-meta">—</span>
+            <div class="ranking-indicator">
+              <span class="ranking-dot"></span>
+              <span class="ranking-dot active"></span>
+              <span class="ranking-dot"></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== VIEW 3: 帕累托前沿概览 ===== -->
+      <section class="bs-view" id="view-pareto" data-view="pareto">
+        <div class="view-inner">
+          <div class="view-header">
+            <h2 class="view-title">帕累托前沿</h2>
+            <p class="view-subtitle">满意度 vs 公平性 · 每个气泡一个方案</p>
+          </div>
+          <div class="pareto-overview">
+            <div class="pareto-scatter" id="pareto-scatter">
+              <svg id="pareto-svg" viewBox="0 0 800 420"></svg>
+            </div>
+            <div class="pareto-legend" id="pareto-legend"></div>
+          </div>
+          <div class="ranking-footer">
+            <span class="ranking-meta" id="pareto-meta">—</span>
+            <div class="ranking-indicator">
+              <span class="ranking-dot"></span>
+              <span class="ranking-dot"></span>
+              <span class="ranking-dot active"></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- View Dots Navigation -->
+    <nav class="bs-nav" id="bs-nav">
+      <span class="nav-dot active" data-view="ranking"></span>
+      <span class="nav-dot" data-view="fairness"></span>
+      <span class="nav-dot" data-view="pareto"></span>
+    </nav>
+
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/d3@7.8.5/dist/d3.min.js"></script>
+  <script src="bigscreen_app.js"></script>
+</body>
+</html>

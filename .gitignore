@@ -1,0 +1,52 @@
+# Environment
+.env
+.venv/
+venv/
+env/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+dist/
+build/
+target/
+.eggs/
+*.egg
+
+# Testing
+.pytest_cache/
+.coverage
+coverage/
+*.cover
+
+# TypeScript/Node
+node_modules/
+dist/
+build/
+.nuxt/
+.next/
+*.log
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Logs
+logs/
+*.log
+
+# Data (keep sample data, exclude runtime output)
+data/output/
+data/*.json
+!data/sample_input.yaml
+!data/mock_departments.yaml
+
+# Project metadata (round-level)
+score.json
+progress.txt
